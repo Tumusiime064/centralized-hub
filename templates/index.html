@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Maama Joel Electronics</title>
+    <script src="https://unpkg.com/html5-qrcode"></script>
+    <style>
+        body { font-family: sans-serif; padding: 15px; background-color: #f4f4f4; }
+        .box { border: 1px solid #ddd; padding: 15px; margin-bottom: 15px; background: white; border-radius: 8px; }
+        .btn { display: block; width: 100%; padding: 15px; margin: 8px 0; text-align: center; color: white; border: none; font-weight: bold; text-decoration: none; border-radius: 5px; }
+        input { width: 100%; padding: 12px; margin: 5px 0; box-sizing: border-box; }
+    </style>
+</head>
+<body>
+
+    <div class="box">
+        <h3>License Status: {{ lic.status }}</h3>
+        {% if lic.status == 'TRIAL' %}
+            <p>You have {{ lic.days_left }} days remaining.</p>
+            <div id="reader" style="width:100%;"></div>
+            <form method="POST">
+                <input name="name" placeholder="Product Name" required>
+                <input name="code" id="barcode-input" placeholder="Scan Barcode" required>
+                <input name="cost" type="number" placeholder="Cost Price" required>
+                <input name="sell" type="number" placeholder="Selling Price" required>
+                <button type="submit" class="btn" style="background:#28a745;">Add to Inventory</button>
+            </form>
+        {% else %}
+            <p style="color:red;">Your trial has expired. Please upgrade to continue.</p>
+        {% endif %}
+    </div>
+
+    <div class="box">
+        <a href="tel:*165*2*0794564787*5000#" class="btn" style="background:#ffcc00; color:black;">MTN Monthly (5,000)</a>
+        <a href="tel:*185*9*0794564787*5000#" class="btn" style="background:#ff3333; color:white;">Airtel Monthly (5,000)</a>
+        <a href="tel:*165*2*0794564787*50000#" class="btn" style="background:#ffcc00; color:black;">MTN Yearly (50,000)</a>
+        <a href="tel:*185*9*0794564787*50000#" class="btn" style="background:#ff3333; color:white;">Airtel Yearly (50,000)</a>
+        <a href="https://wa.me/256794564787" class="btn" style="background:#28a745;">Inquire via WhatsApp</a>
+        <button onclick="shareApp()" class="btn" style="background:#17a2b8;">Share App</button>
+        <p style="text-align:center; color:#777; font-size: 12px;">Powered by Moses Technologies</p>
+    </div>
+
+    <script>
+        function onScanSuccess(decodedText) { document.getElementById('barcode-input').value = decodedText; }
+        let html5QrcodeScanner = new Html5QrcodeScanner("reader", { fps: 10, qrbox: 250 });
+        html5QrcodeScanner.render(onScanSuccess);
+        
+        function shareApp() {
+            if (navigator.share) { navigator.share({ title: 'Inventory App', url: window.location.href }); }
+            else { alert("Copy link: " + window.location.href); }
+        }
+    </script>
+</body>
+</html>

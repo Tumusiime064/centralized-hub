@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html>
+<head><title>Maama Joel Electronics</title></head>
+<body>
+    <h1>Maama Joel Electronics Centre</h1>
+    <form action="/add_gadget" method="POST">
+        <input type="text" name="name" placeholder="Gadget Name" required>
+        <input type="text" name="price" placeholder="Price (UGX)">
+        <button type="submit">Post Gadget</button>
+    </form>
+    <h2>Available Stock</h2>
+    {% for gadget in gadgets %}
+        <p>{{ gadget.name }} - {{ gadget.price }}</p>
+    {% endfor %}
+</body>
+</html>

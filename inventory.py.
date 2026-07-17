@@ -1,0 +1,34 @@
+import os
+
+# Function to save data
+def save_product(name, code, price):
+    with open("shop_data.txt", "a") as file:
+        file.write(f"Product: {name} | Code: {code} | Price: {price} UGX\n")
+    print("\n--- Saved Successfully! ---")
+
+print("--- Welcome to your Inventory System ---")
+
+while True:
+    print("\nOptions: [1] Add Product [2] View Inventory [3] Exit")
+    choice = input("Select an option (1-3): ")
+
+    if choice == '1':
+        name = input("Enter Product Name: ")
+        code = input("Enter Barcode Number: ")
+        price = input("Enter Selling Price: ")
+        save_product(name, code, price)
+    
+    elif choice == '2':
+        print("\n--- Current Inventory ---")
+        if os.path.exists("shop_data.txt"):
+            with open("shop_data.txt", "r") as file:
+                print(file.read())
+        else:
+            print("No items found yet.")
+            
+    elif choice == '3':
+        print("Goodbye!")
+        break
+    else:
+        print("Invalid choice, try again.")
+
