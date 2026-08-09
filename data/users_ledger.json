@@ -1,0 +1,35 @@
+{
+    "total_users": 5,
+    "users_list": [
+        {
+            "id": "USR-001",
+            "name": "Moses",
+            "role": "Administrator",
+            "status": "Active"
+        },
+        {
+            "id": "USR-002",
+            "name": "Sarah",
+            "role": "Global Partner",
+            "status": "Active"
+        },
+        {
+            "id": "USR-003",
+            "name": "Geofrey",
+            "role": "Operations Manager",
+            "status": "Active"
+        },
+        {
+            "id": "USR-004",
+            "name": "Eddy",
+            "role": "Developer",
+            "status": "Active"
+        },
+        {
+            "id": "USR-005",
+            "name": "Moses",
+            "role": "Administrator",
+            "status": "Active"
+        }
+    ]
+}

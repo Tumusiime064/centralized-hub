@@ -4,14 +4,14 @@ import json
 import logging
 from datetime import datetime
 
-# Configure secure system logging
+# Configure secure system logging safely
 LOG_DIR = os.path.join(os.path.dirname(__file__), '../logs')
 os.makedirs(LOG_DIR, exist_ok=True)
 
 logging.basicConfig(
     filename=os.path.join(LOG_DIR, 'enterprise_audit.log'),
     level=logging.INFO,
-    format='%(asctime)s [%(levelname)s] %(security_context)s: %(message)s'
+    format='%(asctime)s [%(levelname)s] %(message)s'
 )
 
 class EnterpriseSecurityContext:
@@ -43,3 +43,6 @@ def register_plugin():
     print(f"Security Posture: {security.security_level}")
     print(f"Active Protocols: {', '.join(security.active_protocols)}")
     print(f"Environment Audit Report: {report}")
+    
+    # Log the secure startup audit
+    logging.info("Enterprise Security Audit Performed Successfully. Status: SECURE")

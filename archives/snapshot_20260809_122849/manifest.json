@@ -1,0 +1,15 @@
+{
+  "name": "Centralized Hub & Sales Tracker",
+  "short_name": "Hub App",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f8f9fa",
+  "theme_color": "#007bff",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/3076/3076129.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

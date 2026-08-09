@@ -1,0 +1,26 @@
+{
+    "tumusiimemoses064@gmail.com": {
+        "sales": [],
+        "expenses": [],
+        "contacts": [
+            {
+                "name": "MAAMAJOELELECTRONICSCENTRE064@GMAIL.COM",
+                "phone": "0785129648",
+                "type": "Supplier"
+            }
+        ],
+        "subscription_active": true
+    },
+    "mosestechnologies064@gmail.com": {
+        "sales": [],
+        "expenses": [],
+        "contacts": [
+            {
+                "name": "MAAMAJOELELECTRONICSCENTRE064@GMAIL.COM",
+                "phone": "0785129648",
+                "type": "Supplier"
+            }
+        ],
+        "subscription_active": false
+    }
+}

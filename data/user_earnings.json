@@ -1,0 +1,29 @@
+{
+    "total_payouts_distributed": 14500.0,
+    "user_balances": [
+        {
+            "name": "Moses",
+            "role": "Administrator",
+            "earned": 5200.0,
+            "status": "Ready for Payout"
+        },
+        {
+            "name": "Sarah",
+            "role": "Global Partner",
+            "earned": 4100.0,
+            "status": "Ready for Payout"
+        },
+        {
+            "name": "Geofrey",
+            "role": "Operations Manager",
+            "earned": 2800.0,
+            "status": "Processing"
+        },
+        {
+            "name": "Eddy",
+            "role": "Developer",
+            "earned": 2400.0,
+            "status": "Ready for Payout"
+        }
+    ]
+}

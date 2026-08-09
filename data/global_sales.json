@@ -1,0 +1,37 @@
+{
+    "total_global_sales": 150000.0,
+    "developer_revenue": 90000.0,
+    "user_payout_pool": 60000.0,
+    "active_regions": [
+        "Africa",
+        "North America",
+        "Europe",
+        "Asia"
+    ],
+    "recent_sales": [
+        {
+            "id": "SALE-101",
+            "item": "Global Enterprise Hub License",
+            "region": "Africa",
+            "amount": 50000.0,
+            "dev_cut": 30000.0,
+            "user_pool": 20000.0
+        },
+        {
+            "id": "SALE-102",
+            "item": "Cloud Backup & Security Bundle",
+            "region": "Europe",
+            "amount": 25000.0,
+            "dev_cut": 15000.0,
+            "user_pool": 10000.0
+        },
+        {
+            "id": "SALE-103",
+            "item": "SaaS Pro Business Subscription",
+            "region": "North America",
+            "amount": 75000.0,
+            "dev_cut": 45000.0,
+            "user_pool": 30000.0
+        }
+    ]
+}

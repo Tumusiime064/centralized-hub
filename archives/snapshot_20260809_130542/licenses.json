@@ -1,0 +1,7 @@
+{
+    "client@example.com": {
+        "status": "Active",
+        "plan": "Verified Plan",
+        "tid": "15219556839"
+    }
+}

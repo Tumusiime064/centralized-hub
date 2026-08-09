@@ -1,0 +1,42 @@
+{
+    "pricing_tiers": [
+        {
+            "name": "Starter",
+            "price": 29.0,
+            "billing": "monthly",
+            "features": "Basic Dashboard & Reports"
+        },
+        {
+            "name": "Pro Business",
+            "price": 99.0,
+            "billing": "monthly",
+            "features": "Full Analytics & API Access"
+        },
+        {
+            "name": "Enterprise",
+            "price": 499.0,
+            "billing": "annual",
+            "features": "Dedicated Support & Security Suite"
+        }
+    ],
+    "active_subscriptions": [
+        {
+            "user": "Moses",
+            "tier": "Enterprise",
+            "status": "Active",
+            "renewal": "2027-01-15"
+        },
+        {
+            "user": "Sarah",
+            "tier": "Pro Business",
+            "status": "Active",
+            "renewal": "2026-11-20"
+        },
+        {
+            "user": "Geofrey",
+            "tier": "Starter",
+            "status": "Active",
+            "renewal": "2026-10-05"
+        }
+    ]
+}
