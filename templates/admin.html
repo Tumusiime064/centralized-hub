@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Control Panel</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #343a40; margin: 0; padding: 20px; color: #fff; }
+        .container { max-width: 800px; margin: 0 auto; background: #212529; padding: 20px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.3); }
+        h1, h2 { color: #ffc107; text-align: center; }
+        .metrics { display: flex; justify-content: space-between; margin-bottom: 20px; gap: 10px; }
+        .card { flex: 1; padding: 15px; border-radius: 6px; text-align: center; background-color: #3b4248; font-size: 14px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; margin-bottom: 20px; }
+        th, td { border: 1px solid #454d55; padding: 10px; text-align: left; font-size: 13px; }
+        th { background-color: #343a40; color: #ffc107; }
+        .btn-back { display: inline-block; background-color: #6c757d; color: white; padding: 8px 15px; text-decoration: none; border-radius: 4px; font-weight: bold; margin-bottom: 15px; }
+        .btn-back:hover { background-color: #5a6268; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <a href="/" class="btn-back">← Back to User Hub</a>
+    <h1>🛡️ System Admin Control Panel</h1>
+
+    <!-- Admin Metrics Dashboard -->
+    <div class="metrics">
+        <div class="card">
+            <h3>Registered Users</h3>
+            <p style="font-size: 20px; font-weight: bold; color: #17a2b8;">{{ admin.total_users }}</p>
+        </div>
+        <div class="card">
+            <h3>Active Subscriptions</h3>
+            <p style="font-size: 20px; font-weight: bold; color: #28a745;">{{ admin.active_subs }}</p>
+        </div>
+        <div class="card">
+            <h3>Platform Revenue</h3>
+            <p style="font-size: 20px; font-weight: bold; color: #ffc107;">{{ admin.total_revenue }} UGX</p>
+        </div>
+    </div>
+
+    <!-- License & Subscription Management Table -->
+    <h2>User Subscriptions & TIDs</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Client Email</th>
+                <th>Status</th>
+                <th>Plan / TID</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for email, ldata in licenses.items() %}
+            <tr>
+                <td>{{ email }}</td>
+                <td><strong style="color: {% if ldata.status == 'Active' %}#28a745{% else %}#ffc107{% endif %};">{{ ldata.status }}</strong></td>
+                <td>{{ ldata.tid if ldata.tid else ldata.plan | default('Trial Access') }}</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="3" style="text-align: center; color: #aaa;">No subscriptions registered yet.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <!-- System-wide Activity Overview -->
+    <h2>Platform Activity Overview</h2>
+    <p>Total Products / Sales Recorded: <strong>{{ admin.total_sales_count }}</strong></p>
+    <p>Total Contacts in Directory: <strong>{{ admin.total_contacts }}</strong></p>
+</div>
+
+</body>
+</html>

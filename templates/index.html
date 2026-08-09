@@ -1,55 +1,549 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" {% if current_lang == 'ar' %}dir="rtl"{% endif %}>
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Maama Joel Electronics</title>
-    <script src="https://unpkg.com/html5-qrcode"></script>
+    <title>{{ t.title }}</title>
+    <!-- PWA Manifest Link -->
+    <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
+    <meta name="theme-color" content="#007bff">
+    <!-- Include Html5-Qrcode Library CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
+    <!-- Include Chart.js Library CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
-        body { font-family: sans-serif; padding: 15px; background-color: #f4f4f4; }
-        .box { border: 1px solid #ddd; padding: 15px; margin-bottom: 15px; background: white; border-radius: 8px; }
-        .btn { display: block; width: 100%; padding: 15px; margin: 8px 0; text-align: center; color: white; border: none; font-weight: bold; text-decoration: none; border-radius: 5px; }
-        input { width: 100%; padding: 12px; margin: 5px 0; box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; background-color: #f8f9fa; margin: 0; padding: 10px; color: #333; scroll-behavior: smooth; }
+        .container { max-width: 800px; margin: 0 auto; background: white; padding: 15px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        h1, h2 { color: #007bff; text-align: center; font-size: 22px; }
+        h2 { font-size: 18px; margin-top: 25px; }
+        
+        /* Sub-Navigation Folders Bar */
+        .sub-nav { display: flex; gap: 6px; overflow-x: auto; background: #f1f1f1; padding: 8px; border-radius: 6px; margin-bottom: 15px; white-space: nowrap; -webkit-overflow-scrolling: touch; }
+        .sub-nav::-webkit-scrollbar { height: 4px; }
+        .sub-nav::-webkit-scrollbar-thumb { background: #ccc; border-radius: 2px; }
+        .sub-nav a { background: #007bff; color: white; padding: 6px 12px; text-decoration: none; border-radius: 4px; font-size: 11px; font-weight: bold; flex-shrink: 0; }
+        .sub-nav a:hover { background: #0056b3; }
+
+        /* Responsive Metric Cards Grid */
+        .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+        .card { padding: 10px; border-radius: 6px; text-align: center; color: white; font-size: 13px; }
+        .card h3 { font-size: 11px; margin: 0 0 5px 0; text-transform: uppercase; opacity: 0.9; }
+        .card p { font-size: 14px; margin: 0; font-weight: bold; }
+        
+        .revenue { background-color: #007bff; }
+        .cost { background-color: #dc3545; }
+        .profit { background-color: #28a745; }
+        .analytics-card { background-color: #6f42c1; }
+        
+        /* Wallet Section Styles */
+        .wallet-box { background: linear-gradient(135deg, #1e3c72, #2a5298); color: white; padding: 15px; border-radius: 8px; margin-bottom: 15px; text-align: center; }
+        
+        /* Tables wrapper for horizontal scroll on tiny screens */
+        .table-responsive { width: 100%; overflow-x: auto; margin-bottom: 15px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; min-width: 450px; }
+        th, td { border: 1px solid #ddd; padding: 6px 8px; text-align: left; font-size: 12px; }
+        th { background-color: #f1f1f1; }
+        .loss-row { background-color: #f8d7da !important; color: #721c24; }
+        .stock-row { background-color: #fff3cd !important; color: #856404; }
+        
+        form { margin-top: 15px; background: #f9f9f9; padding: 12px; border-radius: 6px; border: 1px solid #ddd; }
+        label { font-size: 12px; font-weight: bold; display: block; margin-top: 8px; }
+        input, select, button { width: 100%; padding: 9px; margin-top: 4px; margin-bottom: 8px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; font-size: 13px; }
+        button { background-color: #28a745; color: white; border: none; font-weight: bold; cursor: pointer; }
+        button:hover { background-color: #218838; }
+        
+        .btn-export { display: block; text-align: center; background-color: #17a2b8; color: white; padding: 10px; text-decoration: none; border-radius: 4px; margin-top: 10px; font-weight: bold; font-size: 13px; }
+        .chat-box { border: 1px solid #ccc; border-radius: 6px; padding: 8px; height: 180px; overflow-y: scroll; background: #fff; margin-bottom: 8px; font-size: 13px; }
+        .plan-box { background: #e9ecef; padding: 8px; margin-bottom: 6px; border-radius: 4px; font-size: 12px; font-weight: bold; }
+        #reader { width: 100%; max-height: 300px; margin-bottom: 10px; display: none; }
+
+        /* Media Query for Mobile Phones (Screens narrower than 600px) */
+        @media (max-width: 600px) {
+            body { padding: 4px; }
+            .container { padding: 10px; border-radius: 4px; }
+            .metrics { grid-template-columns: 1fr; }
+            h1 { font-size: 20px; }
+        }
     </style>
 </head>
 <body>
 
-    <div class="box">
-        <h3>License Status: {{ lic.status }}</h3>
-        {% if lic.status == 'TRIAL' %}
-            <p>You have {{ lic.days_left }} days remaining.</p>
-            <div id="reader" style="width:100%;"></div>
-            <form method="POST">
-                <input name="name" placeholder="Product Name" required>
-                <input name="code" id="barcode-input" placeholder="Scan Barcode" required>
-                <input name="cost" type="number" placeholder="Cost Price" required>
-                <input name="sell" type="number" placeholder="Selling Price" required>
-                <button type="submit" class="btn" style="background:#28a745;">Add to Inventory</button>
-            </form>
-        {% else %}
-            <p style="color:red;">Your trial has expired. Please upgrade to continue.</p>
-        {% endif %}
+<div class="container">
+    <!-- Language Selector Bar -->
+    <div style="background: #f8f9fa; padding: 6px 10px; border-radius: 6px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center;">
+        <span style="font-size: 12px; color: #666;">Logged in: <strong>{{ user_email }}</strong></span>
+        <div style="display: flex; align-items: center; gap: 6px;">
+            <label style="margin: 0; font-size: 11px; font-weight: bold;">🌐 Lang:</label>
+            <select id="langSelect" onchange="changeLanguage(this.value)" style="width: auto; margin: 0; padding: 3px 8px; font-size: 11px;">
+                <option value="en" {% if current_lang == 'en' %}selected{% endif %}>English</option>
+                <option value="sw" {% if current_lang == 'sw' %}selected{% endif %}>Kiswahili</option>
+                <option value="fr" {% if current_lang == 'fr' %}selected{% endif %}>Français</option>
+                <option value="es" {% if current_lang == 'es' %}selected{% endif %}>Español</option>
+                <option value="ar" {% if current_lang == 'ar' %}selected{% endif %}>العربية</option>
+                <option value="zh" {% if current_lang == 'zh' %}selected{% endif %}>中文</option>
+            </select>
+            <a href="/logout" style="background-color: #dc3545; color: white; padding: 4px 8px; text-decoration: none; border-radius: 4px; font-size: 11px; font-weight: bold;">Logout</a>
+        </div>
     </div>
 
-    <div class="box">
-        <a href="tel:*165*2*0794564787*5000#" class="btn" style="background:#ffcc00; color:black;">MTN Monthly (5,000)</a>
-        <a href="tel:*185*9*0794564787*5000#" class="btn" style="background:#ff3333; color:white;">Airtel Monthly (5,000)</a>
-        <a href="tel:*165*2*0794564787*50000#" class="btn" style="background:#ffcc00; color:black;">MTN Yearly (50,000)</a>
-        <a href="tel:*185*9*0794564787*50000#" class="btn" style="background:#ff3333; color:white;">Airtel Yearly (50,000)</a>
-        <a href="https://wa.me/256794564787" class="btn" style="background:#28a745;">Inquire via WhatsApp</a>
-        <button onclick="shareApp()" class="btn" style="background:#17a2b8;">Share App</button>
-        <p style="text-align:center; color:#777; font-size: 12px;">Powered by Moses Technologies</p>
+    <h1>{{ t.title }}</h1>
+
+    <!-- Sub-Navigation Folders Bar for Easy Navigation -->
+    <div class="sub-nav">
+        <a href="#dashboardSection">{{ t.dashboard }}</a>
+        <a href="#walletSection">{{ t.wallet }}</a>
+        <a href="#salesSection">{{ t.sales_pos }}</a>
+        <a href="#expenseSection">{{ t.expenses }}</a>
+        <a href="#directorySection">{{ t.directory }}</a>
+        <a href="#backupSection">{{ t.backup }}</a>
+        <a href="#chatSection">{{ t.ai_assistant }}</a>
     </div>
 
-    <script>
-        function onScanSuccess(decodedText) { document.getElementById('barcode-input').value = decodedText; }
-        let html5QrcodeScanner = new Html5QrcodeScanner("reader", { fps: 10, qrbox: 250 });
-        html5QrcodeScanner.render(onScanSuccess);
+    <!-- Currency Selector Bar with Multi-Currency Options -->
+    <div style="background: #e9ecef; padding: 10px; border-radius: 6px; margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center;">
+        <label style="margin: 0; font-weight: bold;">{{ t.currency_view }}</label>
+        <select id="currencySelect" onchange="changeCurrency(this.value)" style="width: auto; margin: 0; padding: 5px 15px;">
+            <option value="UGX" {% if profits.currency == 'UGX' %}selected{% endif %}>UGX (Ugandan Shilling)</option>
+            <option value="USD" {% if profits.currency == 'USD' %}selected{% endif %}>USD ($ US Dollar)</option>
+            <option value="EUR" {% if profits.currency == 'EUR' %}selected{% endif %}>EUR (€ Euro)</option>
+            <option value="GBP" {% if profits.currency == 'GBP' %}selected{% endif %}>GBP (£ British Pound)</option>
+            <option value="KES" {% if profits.currency == 'KES' %}selected{% endif %}>KES (Kenyan Shilling)</option>
+            <option value="NGN" {% if profits.currency == 'NGN' %}selected{% endif %}>NGN (Nigerian Naira)</option>
+        </select>
+    </div>
+
+    <!-- Metrics Dashboard -->
+    <div id="dashboardSection" class="metrics">
+        <div class="card revenue">
+            <h3>{{ t.revenue }}</h3>
+            <p>{{ profits.revenue }} {{ profits.currency }}</p>
+        </div>
+        <div class="card cost">
+            <h3>{{ t.cost }}</h3>
+            <p>{{ profits.cost }} {{ profits.currency }}</p>
+        </div>
+        <div class="card profit">
+            <h3>{{ t.net_profit }}</h3>
+            <p>{{ profits.profit }} {{ profits.currency }}</p>
+        </div>
+    </div>
+
+    <div class="metrics">
+        <div class="card" style="background-color: #17a2b8;">
+            <h3>{{ t.profit_margin }}</h3>
+            <p>{{ profits.margin }}%</p>
+        </div>
+        <div class="card analytics-card">
+            <h3>{{ t.expenses }}</h3>
+            <p>{{ profits.expenses }} {{ profits.currency }}</p>
+        </div>
+        <div class="card analytics-card" style="background-color: #fd7e14;">
+            <h3>{{ t.todays_sales }}</h3>
+            <p>{{ profits.daily_revenue }} {{ profits.currency }}</p>
+        </div>
+    </div>
+
+    <!-- Active Wallet Section -->
+    <div id="walletSection" class="wallet-box">
+        <span style="font-size: 11px; text-transform: uppercase; letter-spacing: 1px;">Personal Profits</span>
+        <h2 style="color: white; margin: 5px 0 10px 0; font-size: 18px;">{{ t.active_wallet }}</h2>
+        <h1 style="font-size: 28px; margin: 0;">{{ profits.wallet_balance }} {{ profits.currency }}</h1>
+        <p style="font-size: 11px; color: #a8dadc; margin-top: 4px;">↑ Managed securely in your hub</p>
         
-        function shareApp() {
-            if (navigator.share) { navigator.share({ title: 'Inventory App', url: window.location.href }); }
-            else { alert("Copy link: " + window.location.href); }
+        <form method="POST" style="background: rgba(255,255,255,0.1); border: none; padding: 10px; margin-top: 10px;">
+            <input type="hidden" name="form_type" value="wallet">
+            <div style="display: flex; gap: 5px; margin-bottom: 6px;">
+                <input type="number" step="any" name="wallet_amount" required placeholder="Enter amount..." style="margin:0; flex:1; background: white; color: #333;">
+                <select name="wallet_action" style="margin:0; width: auto; background: white; color: #333;">
+                    <option value="deposit">Deposit</option>
+                    <option value="save">Save</option>
+                    <option value="withdraw">Withdraw</option>
+                    <option value="send_bank">Send to Bank</option>
+                    <option value="send_money">Send Money</option>
+                </select>
+            </div>
+            <button type="submit" style="background-color: #28a745; margin: 0; padding: 8px;">Execute Wallet Action</button>
+        </form>
+    </div>
+
+    <!-- Graphical Sales Analytics Chart Section -->
+    <h2 style="margin-top: 20px;">Visual Analytics 📊</h2>
+    <div style="background: #f9f9f9; padding: 12px; border-radius: 6px; border: 1px solid #ddd; margin-bottom: 15px;">
+        <canvas id="analyticsChart" style="width:100%; max-height:220px;"></canvas>
+    </div>
+
+    <!-- Export Report Button -->
+    <a href="/export-sales?currency={{ profits.currency }}&lang={{ current_lang }}" class="btn-export">📥 Download Sales Report ({{ profits.currency }})</a>
+
+    <!-- Add Sale Form with Live Camera Scanner -->
+    <h2 id="salesSection">{{ t.record_sale }}</h2>
+    <form method="POST">
+        <input type="hidden" name="currency" value="{{ profits.currency }}">
+        <input type="hidden" name="lang" value="{{ current_lang }}">
+        <label>Product Name:</label>
+        <input type="text" name="name" required placeholder="Enter product name">
+        
+        <label>Barcode:</label>
+        <div style="display: flex; gap: 5px; margin-top: 4px; margin-bottom: 8px;">
+            <input type="text" name="code" id="barcodeInput" placeholder="Enter or scan barcode" style="margin: 0; flex: 1;">
+            <button type="button" onclick="startScanner()" style="margin: 0; background-color: #17a2b8; width: auto; padding: 9px 12px; font-size: 12px;">📷 Live Scan</button>
+        </div>
+
+        <div id="reader"></div>
+        <button type="button" id="stopScanBtn" onclick="stopScanner()" style="background-color: #dc3545; display: none; margin-bottom: 8px;">Stop Camera</button>
+        
+        <div style="display: flex; gap: 8px;">
+            <div style="flex: 1;">
+                <label>Quantity:</label>
+                <input type="number" name="qty" value="1" min="1" required placeholder="1">
+            </div>
+            <div style="flex: 1;">
+                <label>Min Stock Alert:</label>
+                <input type="number" name="min_stock" value="5" min="0" required placeholder="5">
+            </div>
+        </div>
+
+        <label>Cost Price per Unit ({{ profits.currency }}):</label>
+        <input type="number" step="any" name="cost" placeholder="0.0">
+        
+        <label>Selling Price per Unit ({{ profits.currency }}):</label>
+        <input type="number" step="any" name="sell" required placeholder="0.0">
+
+        <label>Tax / VAT Rate (%):</label>
+        <input type="number" step="any" name="tax_rate" value="0" min="0" placeholder="e.g. 18 for VAT">
+        
+        <button type="submit">Save Product</button>
+    </form>
+
+    <!-- Recorded Sales Table with Search & Filter -->
+    <h2>{{ t.recorded_sales }}</h2>
+    <input type="text" id="searchInput" onkeyup="filterTable()" placeholder="🔍 Search by product name or barcode..." style="margin-bottom: 10px;">
+
+    <div class="table-responsive">
+        <table id="salesTable">
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Qty</th>
+                    <th>Price (inc. tax)</th>
+                    <th>Total</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in sales %}
+                {% set current_qty = s.qty if s.qty else 1 %}
+                {% set min_lvl = s.min_stock if s.min_stock is defined else 5 %}
+                <tr class="{% if s.sell <= s.cost %}loss-row{% elif current_qty <= min_lvl %}stock-row{% endif %}">
+                    <td>
+                        {{ s.name }} ({{ s.code }})
+                        {% if s.tax_rate and s.tax_rate > 0 %}
+                        <br><small style="color: #6f42c1;">VAT: {{ s.tax_rate }}%</small>
+                        {% endif %}
+                        {% if s.sell <= s.cost %}
+                        <br><small style="color: #dc3545; font-weight: bold;">⚠️ Loss Alert</small>
+                        {% elif current_qty <= min_lvl %}
+                        <br><small style="color: #856404; font-weight: bold;">⚠️ Low Stock</small>
+                        {% endif %}
+                    </td>
+                    <td>{{ current_qty }}</td>
+                    <td>{{ s.sell_with_tax if s.sell_with_tax is defined else s.sell }}</td>
+                    <td><strong>{{ (s.total_sell if s.total_sell else s.sell * current_qty) }}</strong></td>
+                    <td>
+                        <div style="display: flex; gap: 4px; flex-wrap: wrap;">
+                            <a href="/receipt/{{ loop.index0 }}?currency={{ profits.currency }}&lang={{ current_lang }}" style="background-color: #17a2b8; color: white; padding: 4px 6px; text-decoration: none; border-radius: 3px; font-size: 11px; font-weight: bold;">Receipt</a>
+                            {% if current_qty <= min_lvl %}
+                            <form action="/restock-item/{{ loop.index0 }}?currency={{ profits.currency }}&lang={{ current_lang }}" method="POST" style="margin:0; padding:0; border:none; background:none;">
+                                <input type="hidden" name="add_qty" value="10">
+                                <button type="submit" style="background-color: #ffc107; color: #000; padding: 4px 6px; width: auto; font-size: 11px; font-weight: bold;">Restock</button>
+                            </form>
+                            {% endif %}
+                            <form action="/delete-sale/{{ loop.index0 }}?currency={{ profits.currency }}&lang={{ current_lang }}" method="POST" style="margin:0; padding:0; border:none; background:none;">
+                                <button type="submit" style="background-color: #dc3545; padding: 4px 6px; width: auto; font-size: 11px;">Del</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" style="text-align: center; color: #777;">No sales recorded yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Expense Tracker Section -->
+    <h2 id="expenseSection">{{ t.expense_tracker }} 💸</h2>
+    <form method="POST">
+        <input type="hidden" name="form_type" value="expense">
+        <input type="hidden" name="currency" value="{{ profits.currency }}">
+        <input type="hidden" name="lang" value="{{ current_lang }}">
+        <label>Expense Description:</label>
+        <input type="text" name="exp_desc" required placeholder="e.g. Transport, Data bundle, Rent">
+        
+        <label>Amount ({{ profits.currency }}):</label>
+        <input type="number" step="any" name="exp_amount" required placeholder="0.0">
+        
+        <button type="submit" style="background-color: #dc3545;">Record Expense</button>
+    </form>
+
+    <h2>{{ t.recorded_expenses }}</h2>
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>Description</th>
+                    <th>Amount ({{ profits.currency }})</th>
+                    <th>Date</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for e in expenses %}
+                <tr>
+                    <td>{{ e.desc }}</td>
+                    <td>{{ e.amount }}</td>
+                    <td>{{ e.date if e.date else 'N/A' }}</td>
+                    <td>
+                        <form action="/delete-expense/{{ loop.index0 }}?currency={{ profits.currency }}&lang={{ current_lang }}" method="POST" style="margin:0; padding:0; border:none; background:none;">
+                            <button type="submit" style="background-color: #dc3545; padding: 4px 6px; width: auto; font-size: 11px;">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="4" style="text-align: center; color: #777;">No expenses recorded yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Customer & Supplier Directory Section -->
+    <h2 id="directorySection">{{ t.directory_title }} 📇</h2>
+    <form method="POST">
+        <input type="hidden" name="form_type" value="contact">
+        <input type="hidden" name="currency" value="{{ profits.currency }}">
+        <input type="hidden" name="lang" value="{{ current_lang }}">
+        <label>Name / Business:</label>
+        <input type="text" name="c_name" required placeholder="Enter contact name">
+        
+        <label>Phone Number:</label>
+        <input type="text" name="c_phone" placeholder="e.g. 0770000000">
+
+        <label>Contact Type:</label>
+        <select name="c_type">
+            <option value="Customer">Customer</option>
+            <option value="Supplier">Supplier</option>
+        </select>
+        
+        <button type="submit" style="background-color: #6f42c1;">Save Contact</button>
+    </form>
+
+    <h2>Saved Contacts</h2>
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Phone</th>
+                    <th>Type</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for c in contacts %}
+                <tr>
+                    <td>{{ c.name }}</td>
+                    <td>{{ c.phone if c.phone else 'N/A' }}</td>
+                    <td><strong>{{ c.type }}</strong></td>
+                    <td>
+                        <form action="/delete-contact/{{ loop.index0 }}?currency={{ profits.currency }}&lang={{ current_lang }}" method="POST" style="margin:0; padding:0; border:none; background:none;">
+                            <button type="submit" style="background-color: #dc3545; padding: 4px 6px; width: auto; font-size: 11px;">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="4" style="text-align: center; color: #777;">No contacts saved yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Data Backup & Restore Section -->
+    <h2 id="backupSection">{{ t.backup_title }} 💾</h2>
+    <div style="background: #f9f9f9; padding: 12px; border-radius: 6px; border: 1px solid #ddd; margin-bottom: 15px;">
+        <p style="font-size: 12px; margin-top: 0;">Download a complete backup of all your sales, expenses, and contacts, or restore your database from a previous backup file.</p>
+        <a href="/backup-data" class="btn-export" style="background-color: #6f42c1; margin-bottom: 10px;">📥 Download Backup (.json)</a>
+        
+        <form action="/restore-data?currency={{ profits.currency }}&lang={{ current_lang }}" method="POST" enctype="multipart/form-data" style="margin: 0; background: #fff; padding: 10px; border: 1px solid #ccc;">
+            <label style="font-size: 12px; font-weight: bold;">Restore from Backup File:</label>
+            <input type="file" name="backup_file" accept=".json" required style="margin-top: 4px; margin-bottom: 6px;">
+            <button type="submit" style="background-color: #dc3545; margin: 0; font-size: 12px; padding: 8px;">Restore Data</button>
+        </form>
+    </div>
+
+    <!-- Hub Assistant Chatbot Section -->
+    <h2 id="chatSection">{{ t.chat_title }} 🤖</h2>
+    <div class="chat-box" id="chatWindow">
+        <div><strong>AI:</strong> Hello! How can I assist you with your hub or business today?</div>
+    </div>
+    <input type="text" id="chatInput" placeholder="Type a message..." style="margin-bottom: 4px;">
+    <button type="button" onclick="sendMessage()">Send</button>
+
+    <!-- Subscription & Mobile Money Section -->
+    <h2 style="margin-top: 20px;">Pay via Mobile Money (Direct)</h2>
+    <p style="font-size: 13px;"><strong>MTN Number:</strong> 0794564787 (Beatrice Nsekanabo)</p>
+    <p style="font-size: 13px;"><strong>Airtel Number:</strong> 0757238757 (Joyce Nyamaizi)</p>
+    
+    <div class="plan-box">📱 MTN / Airtel Monthly: 5,000 UGX</div>
+    <div class="plan-box">📱 MTN / Airtel Yearly: 50,000 UGX</div>
+
+    <form action="/verify-payment?currency={{ profits.currency }}&lang={{ current_lang }}" method="POST">
+        <label>Enter Transaction ID (TID) after payment:</label>
+        <input type="text" name="tid" required placeholder="e.g. TID123456789">
+        <button type="submit" style="background-color: #007bff;">Verify & Activate Subscription</button>
+    </form>
+</div>
+
+<script>
+    let html5QrCode = null;
+
+    function changeCurrency(val) {
+        const urlParams = new URLSearchParams(window.location.search);
+        urlParams.set('currency', val);
+        window.location.search = urlParams.toString();
+    }
+
+    function changeLanguage(langCode) {
+        const urlParams = new URLSearchParams(window.location.search);
+        urlParams.set('lang', langCode);
+        window.location.search = urlParams.toString();
+    }
+
+    window.addEventListener('DOMContentLoaded', (event) => {
+        const ctx = document.getElementById('analyticsChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: ['Revenue', 'Cost', 'Expenses', 'Net Profit'],
+                datasets: [{
+                    label: 'Amount ({{ profits.currency }})',
+                    data: [{{ profits.revenue }}, {{ profits.cost }}, {{ profits.expenses }}, {{ profits.profit }}],
+                    backgroundColor: [
+                        'rgba(0, 123, 255, 0.7)',
+                        'rgba(220, 53, 69, 0.7)',
+                        'rgba(253, 126, 20, 0.7)',
+                        'rgba(40, 167, 69, 0.7)'
+                    ],
+                    borderColor: [
+                        'rgb(0, 123, 255)',
+                        'rgb(220, 53, 69)',
+                        'rgb(253, 126, 20)',
+                        'rgb(40, 167, 69)'
+                    ],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+    });
+
+    function startScanner() {
+        const readerDiv = document.getElementById('reader');
+        const stopBtn = document.getElementById('stopScanBtn');
+        readerDiv.style.display = "block";
+        stopBtn.style.display = "block";
+
+        if (!html5QrCode) {
+            html5QrCode = new Html5Qrcode("reader");
         }
-    </script>
+
+        html5QrCode.start(
+            { facingMode: "environment" }, 
+            { fps: 10, qrbox: { width: 250, height: 100 } },
+            (decodedText, decodedResult) => {
+                document.getElementById('barcodeInput').value = decodedText;
+                stopScanner();
+            },
+            (errorMessage) => {}
+        ).catch(err => {
+            alert("Error starting camera: " + err);
+            stopScanner();
+        });
+    }
+
+    function stopScanner() {
+        if (html5QrCode) {
+            html5QrCode.stop().then(() => {
+                document.getElementById('reader').style.display = "none";
+                document.getElementById('stopScanBtn').style.display = "none";
+            }).catch(err => {
+                console.error("Failed to stop scanner.", err);
+            });
+        } else {
+            document.getElementById('reader').style.display = "none";
+            document.getElementById('stopScanBtn').style.display = "none";
+        }
+    }
+
+    function sendMessage() {
+        const inputField = document.getElementById('chatInput');
+        const chatWindow = document.getElementById('chatWindow');
+        const message = inputField.value.trim();
+
+        if (!message) return;
+
+        chatWindow.innerHTML += `<div style="margin-top: 6px;"><strong>You:</strong> ${message}</div>`;
+        inputField.value = '';
+        chatWindow.scrollTop = chatWindow.scrollHeight;
+
+        fetch('/chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ message: message })
+        })
+        .then(response => response.json())
+        .then(data => {
+            const formattedReply = data.reply.replace(/\n/g, '<br>');
+            chatWindow.innerHTML += `<div style="margin-top: 6px;"><strong>AI:</strong> ${formattedReply}</div>`;
+            chatWindow.scrollTop = chatWindow.scrollHeight;
+        })
+        .catch(error => {
+            chatWindow.innerHTML += `<div style="margin-top: 6px;"><strong>AI:</strong> Error connecting to assistant.</div>`;
+            chatWindow.scrollTop = chatWindow.scrollHeight;
+        });
+    }
+
+    function filterTable() {
+        const input = document.getElementById('searchInput');
+        const filter = input.value.toLowerCase();
+        const table = document.getElementById('salesTable');
+        const tr = table.getElementsByTagName('tr');
+
+        for (let i = 1; i < tr.length; i++) {
+            const td = tr[i].getElementsByTagName('td')[0];
+            if (td) {
+                const txtValue = td.textContent || td.innerText;
+                if (txtValue.toLowerCase().indexOf(filter) > -1) {
+                    tr[i].style.display = "";
+                } else {
+                    tr[i].style.display = "none";
+                }
+            }
+        }
+    }
+</script>
+
 </body>
 </html>
