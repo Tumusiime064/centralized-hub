@@ -29,4 +29,11 @@ def load_plugins():
 if __name__ == '__main__':
     print("Starting Centralized Hub...")
     load_plugins()
-    # Add your web server execution line here (e.g., app.run(debug=True))
+    
+    # Import and start the web interface server
+    try:
+        from plugins.web_interface_plugin import app as web_app
+        print("Launching Web Server on http://127.0.0.1:5000")
+        web_app.run(host='0.0.0.0', port=5000, debug=False)
+    except Exception as e:
+        print(f"Web server startup failed: {e}")
